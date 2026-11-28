@@ -7,6 +7,38 @@
 <a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
 </p>
 
+## Deploy ke EthioDeploy
+
+Repository ini sudah menyediakan `Dockerfile` dan `.dockerignore`. Buat/deploy project dari folder backend ini, pilih Dockerfile, lalu atur environment variables di dashboard EthioDeploy (jangan commit `.env`).
+
+Gunakan `.env.ethiodeploy.example` sebagai daftar variabel. Isi dashboard dengan:
+
+- `APP_ENV=production`
+- `APP_DEBUG=false`
+- `APP_URL=https://laravel-2610032-20261.ethiodeploy.app`
+- `APP_KEY`: hasil `php artisan key:generate --show`, dijalankan dari terminal lokal atau terminal project. Simpan hasilnya hanya di Env Vars.
+- `DB_CONNECTION=mysql`
+- `DB_HOST`: hostname MySQL add-on saja (tanpa `mysql://`, port, atau path; jangan gunakan `127.0.0.1`).
+- `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, dan `DB_PASSWORD`: ambil dari kredensial MySQL add-on. Jangan masukkan kredensial ke Git atau chat.
+- `CACHE_STORE=file`, `SESSION_DRIVER=file`, `QUEUE_CONNECTION=sync`
+- `FILESYSTEM_DISK=public`
+
+Jangan isi `DB_URL` sekaligus dengan variabel `DB_HOST`/`DB_DATABASE`/`DB_USERNAME`/`DB_PASSWORD`. Gunakan satu cara konfigurasi saja. Setelah memperbarui Env Vars, buka terminal/console project di EthioDeploy dan jalankan:
+
+```sh
+php artisan config:clear
+php artisan migrate:status
+php artisan migrate --force
+php artisan storage:link --force
+php artisan optimize:clear
+```
+
+`migrate:status` harus dapat terhubung tanpa error 1045 sebelum migrasi dijalankan. Uji deployment dengan membuka `https://laravel-2610032-20261.ethiodeploy.app/up` (harus merespons HTTP 200). Registrasi API berada di `POST /api/register`.
+
+Jika SQL Editor EthioDeploy tetap menampilkan `Access denied ... @127.0.0.1`, periksa/reset kredensial atau koneksi MySQL add-on dari dashboard EthioDeploy. Itu adalah kegagalan autentikasi/host database, bukan error route Laravel. Pastikan aplikasi memakai hostname add-on internal sebagai `DB_HOST`, bukan `localhost` atau `127.0.0.1`.
+
+Catatan: file yang diunggah ke disk `public` dapat hilang jika filesystem container tidak persisten. Gunakan storage persisten/object storage EthioDeploy sebelum mengandalkan foto profil di production.
+
 ## About Laravel
 
 Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
